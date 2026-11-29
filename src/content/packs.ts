@@ -365,6 +365,13 @@ export const packs: Pack[] = [
       const n = String(i + 1).padStart(2, "0");
       return { key: `brulures/images/${n}.png`, downloadName: `La-Petite-IDE-Brulures-${n}.png`, label: `Fiche ${i + 1}` };
     }),
+    // Fiches de poche (activables dans /admin › Réglages ; prix modifiable dans Réglages › Prix).
+    print: {
+      priceCents: 499,
+      specs: ["Format de poche", "Plastifiées", "Carton épais"],
+      photos: [{ src: "/img/packs/brulures/papier-poche.webp", width: 1086, height: 1086, alt: "Les 3 fiches Brûlures sur leur anneau, dans la poche d'une tenue d'infirmière" }],
+      blurb: "Les 3 fiches en format de poche, plastifiées et sur anneau : à glisser dans ta tenue pour les avoir toujours sur toi en stage.",
+    },
     digitalImage: { src: "/img/packs/brulures/numerique-telephone.webp", width: 800, height: 800, alt: "Une fiche sur les brûlures affichée sur un téléphone" },
     previews: Array.from({ length: 3 }, (_, i) => ({ src: `/img/packs/brulures/apercu-${String(i + 1).padStart(2, "0")}.webp`, width: 720, height: 1022 })),
     status: "published",
