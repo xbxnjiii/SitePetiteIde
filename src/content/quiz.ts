@@ -439,6 +439,12 @@ export const quiz: QuizQuestion[] = [
 /** Message de fin selon le score. */
 export function quizVerdict(score: number, total: number, theme?: string) {
   const ratio = score / total;
+  if (theme === "brulures") {
+    if (ratio === 1) return { art: "trophy" as const, title: "Sans faute, bravo !", text: "Tu maîtrises les brûlures. Garde les 3 fiches sous la main pour tes stages." };
+    if (ratio >= 0.7) return { art: "flame" as const, title: "Très bien !", text: "Encore quelques notions à fixer : les fiches reprennent chaque degré, ses signes et les bons gestes." };
+    if (ratio >= 0.4) return { art: "sparkles" as const, title: "Pas mal, mais…", text: "Degrés, signes, premiers gestes : les 3 fiches te remettent tout en tête en un coup d'œil." };
+    return { art: "brain" as const, title: "Il est temps de réviser", text: "Pas de panique : les fiches t'expliquent chaque degré de brûlure, simplement." };
+  }
   if (theme === "abreviations-medicales") {
     if (ratio === 1) return { art: "trophy" as const, title: "Sans faute, bravo !", text: "Tu lis les transmissions comme un pro. Garde toutes les abréviations sous la main avec les fiches." };
     if (ratio >= 0.7) return { art: "flame" as const, title: "Très bien !", text: "Encore quelques abréviations à fixer : les fiches les rangent par spécialité pour les retrouver en un coup d'œil." };
@@ -545,6 +551,8 @@ export const quizzes: QuizTheme[] = [
     icon: "flame",
     status: "available",
     questions: brulures,
+    packSlug: "brulures",
+    packName: "Les brûlures",
   },
 ];
 

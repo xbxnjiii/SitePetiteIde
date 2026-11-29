@@ -71,6 +71,8 @@ export interface Tools {
   testTo: string;
   /** Nombre d'emails envoyés par « Aperçu des emails ». */
   previewCount: number;
+  /** Fichiers privés de chaque pack (R2), présents ou manquants (onglet Outils seulement). */
+  files?: { slug: string; name: string; files: { key: string; label: string; size: number | null }[] }[];
 }
 
 export interface SettingsView {
@@ -754,8 +756,41 @@ function settingsSection(s: SettingsView, site: SiteInfo): string {
 
 /* ---------- Outils ---------- */
 
+const fileSize = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} Mo` : `${Math.max(1, Math.round(n / 1e3))} ko`);
+
+function filesSection(t: Tools): string {
+  if (!t.files) return "";
+  const packs = t.files
+    .map((p) => {
+      const missing = p.files.filter((f) => f.size === null).length;
+      return `<details class="files-pack"${missing ? " open" : ""}>
+        <summary><strong>${esc(p.name)}</strong> <span class="${missing ? "files-pack__ko" : "files-pack__ok"}">${missing ? `${missing} manquant${missing > 1 ? "s" : ""}` : "✓ complet"}</span></summary>
+        ${p.files
+          .map(
+            (f) => `<form method="post" enctype="multipart/form-data" class="file-row">
+              ${hiddenFields("outils", "", { action: "fichier", cle: f.key })}
+              <span class="file-row__text"><strong>${esc(f.label)}</strong><span class="muted">${f.size === null ? "❌ Manquant" : `✓ ${esc(fileSize(f.size))}`} · ${esc(f.key)}</span></span>
+              <label class="btn btn--ghost btn--sm file-row__pick">${f.size === null ? "Déposer" : "Remplacer"}
+                <input type="file" name="fichier" accept="${f.key.endsWith(".pdf") ? "application/pdf" : "image/png"}" required onchange="this.form.requestSubmit()" hidden>
+              </label>
+            </form>`,
+          )
+          .join("")}
+      </details>`;
+    })
+    .join("");
+  return `<section class="card" id="fichiers">
+    <header class="card__head"><h2>📁 Fichiers des packs</h2></header>
+    <p class="muted">Les fichiers que reçoivent les acheteurs (stockés dans Cloudflare R2). Choisis le bon fichier : il est envoyé tout de suite.
+      Après un remplacement, tu peux prévenir les acheteurs avec « Envoyer une mise à jour ».</p>
+    ${packs}
+  </section>`;
+}
+
 function toolsSection(t: Tools): string {
-  return `<section class="card">
+  return `${filesSection(t)}
+
+  <section class="card">
     <header class="card__head"><h2>📊 Export comptable</h2></header>
     <p class="muted">Toutes les ventes du mois (numérique et papier), remboursements et totaux, pour le livre des recettes. CSV pour Excel, Numbers ou Google Sheets.</p>
     <form method="get" class="row">
@@ -1205,6 +1240,14 @@ const CSS = `
   .price-row { display:grid; grid-template-columns:minmax(0,1fr) auto 70px; gap:10px; align-items:center; padding:4px 0; font-size:.9rem; }
   .price-row form { margin:0; justify-self:end; }
   .price-row__tag { font-size:.78rem; justify-self:end; }
+  .files-pack { border-top:1px solid var(--line); padding:10px 0; }
+  .files-pack summary { cursor:pointer; display:flex; gap:10px; align-items:center; }
+  .files-pack__ok { color:var(--ok); font-size:.85rem; font-weight:700; }
+  .files-pack__ko { color:var(--late); font-size:.85rem; font-weight:700; }
+  .file-row { display:flex; align-items:center; gap:10px; padding:8px 0; margin:0; }
+  .file-row__text { flex:1; min-width:0; display:grid; gap:2px; font-size:.9rem; }
+  .file-row__text .muted { font-size:.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .file-row__pick { cursor:pointer; flex:none; }
   .danger-zone { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 16px; padding:12px 0; border-top:1px solid var(--line); }
   .danger-zone > div:first-child { display:grid; gap:2px; flex:1 1 240px; }
 

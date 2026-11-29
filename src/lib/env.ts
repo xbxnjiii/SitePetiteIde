@@ -5,7 +5,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export interface R2BucketLike {
   get(key: string): Promise<{ body: ReadableStream; size: number } | null>;
   head(key: string): Promise<{ size: number } | null>;
-  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  put(key: string, value: string | ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   list(options: { prefix?: string; startAfter?: string; cursor?: string; limit?: number }): Promise<{
     objects: { key: string }[];
     truncated: boolean;

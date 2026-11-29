@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { isPhysical, getPack } from "@/content/packs";
-import { publishedPacks } from "@/content/packs";
+import { packFiles, packs as allPacks, publishedPacks } from "@/content/packs";
 import { sendShippedEmail, sendUpdateEmails } from "@/lib/email";
 import { IS_LIVE, IS_PREPROD, SITE } from "@/lib/format";
 import { OFFER, isOfferActive } from "@/content/offer";
@@ -33,7 +33,7 @@ import { PREVIEW_COUNT, sendAllPreviews } from "./preview-emails";
 import { QUIZ_PERIODS, type QuizPeriod, type QuizStatsView, buildQuizStats } from "./quizstats";
 import { listQuizEvents } from "@/lib/quiz-stats";
 import { type AdminEmail } from "./emails";
-import { type EmailsView, ORDER_TABS, type OrderTab, type SiteInfo, TABS, type Tab, adminPage } from "./view";
+import { type EmailsView, ORDER_TABS, type OrderTab, type SiteInfo, TABS, type Tab, type Tools, adminPage } from "./view";
 
 // /admin — suivi des commandes (protégé par mot de passe : secret ADMIN_PASSWORD).
 //  GET  ?vue=a-expedier|expediees|ventes&q=…   → liste des commandes
@@ -126,6 +126,21 @@ export async function GET(request: Request) {
     }
   }
 
+  // Fichiers des packs (R2) : présents ou manquants.
+  let files: Tools["files"];
+  if (tab === "outils" && env.PDF_BUCKET) {
+    const bucket = env.PDF_BUCKET;
+    files = await Promise.all(
+      allPacks.map(async (p) => ({
+        slug: p.slug,
+        name: p.name,
+        files: await Promise.all(
+          packFiles(p).map(async (f) => ({ key: f.key, label: f.label, size: (await bucket.head(f.key).catch(() => null))?.size ?? null })),
+        ),
+      })),
+    );
+  }
+
   const ok = url.searchParams.get("ok");
   const error = url.searchParams.get("erreur");
   return html(
@@ -138,7 +153,7 @@ export async function GET(request: Request) {
       scheduled,
       notice: noticeFor(ok, url.searchParams.get("n")),
       error: loadError ?? (error ? errorMessage(error) : null),
-      tools: { packs: publishedPacks().map((p) => ({ slug: p.slug, name: p.name })), months: lastMonths(), testTo: notifyTo(env), previewCount: PREVIEW_COUNT },
+      tools: { packs: publishedPacks().map((p) => ({ slug: p.slug, name: p.name })), months: lastMonths(), testTo: notifyTo(env), previewCount: PREVIEW_COUNT, files },
       emails,
       quiz,
       settings:
@@ -200,6 +215,7 @@ export async function POST(request: Request) {
 
   if (action === "maj") return sendUpdate(env, form, back);
   if (action === "reglage") return updateSetting(env, form, back);
+  if (action === "fichier") return uploadFile(env, form, back);
   if (action === "lien") return linkAction(env, form, back);
   if (action === "apercu-emails") {
     const to = String(form?.get("to") ?? "").trim().toLowerCase();
@@ -295,6 +311,7 @@ function noticeFor(ok: string | null, n: string | null): string | null {
   if (ok === "reset") return "Compteurs remis à zéro ✅";
   if (ok === "reset-annule") return "Remise à zéro annulée : tout est de retour.";
   if (ok === "tout-restaure") return "Tous les éléments supprimés sont restaurés ✅";
+  if (ok === "fichier") return "Fichier déposé ✅";
   if (ok === "prix") return "Prix enregistré ✅ (visible sur le site en moins d'une minute ; Stripe crée le nouveau prix au premier achat)";
   if (ok === "reglage") return "Réglage enregistré ✅ (visible sur le site en moins d'une minute)";
   if (ok === "maj-test") return "Email de test envoyé : vérifie ta boîte avant l'envoi à tous.";
@@ -353,6 +370,27 @@ async function sendUpdate(env: AppEnv, form: FormData | null, back: (params: str
   } catch (err) {
     console.error("admin: mise à jour", err instanceof Error ? err.message : err);
     return back("erreur=maj");
+  }
+}
+
+/** Dépôt d'un fichier d'un pack dans R2 (onglet Outils), uniquement aux emplacements prévus dans src/content/packs.ts. */
+async function uploadFile(env: AppEnv, form: FormData | null, back: (params: string) => Response): Promise<Response> {
+  const key = String(form?.get("cle") ?? "");
+  const file = form?.get("fichier");
+  if (!allPacks.some((p) => packFiles(p).some((f) => f.key === key))) return back("erreur=fichier");
+  if (!(file instanceof File) || !file.size || file.size > 50_000_000) return back("erreur=fichier");
+  const pdf = key.endsWith(".pdf");
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const ok = pdf ? String.fromCharCode(...head.slice(0, 4)) === "%PDF" : head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+  if (!ok) return back("erreur=fichier-type");
+  if (!env.PDF_BUCKET) return back("erreur=fichier");
+  try {
+    await env.PDF_BUCKET.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: pdf ? "application/pdf" : "image/png" } });
+    console.log("admin: fichier déposé", key, file.size);
+    return back("ok=fichier#fichiers");
+  } catch (err) {
+    console.error("admin: dépôt fichier", err instanceof Error ? err.message : err);
+    return back("erreur=fichier");
   }
 }
 
@@ -531,6 +569,8 @@ const errorMessage = (code: string) =>
     annulation: "Resend n'a pas pu annuler l'envoi (déjà parti ?). Actualise la page.",
     reglage: "Le réglage n'a pas pu être enregistré. Réessaie.",
     adresse: "Adresse email invalide.",
+    fichier: "Le fichier n'a pas pu être déposé (50 Mo maximum). Réessaie.",
+    "fichier-type": "Mauvais type de fichier : un PDF est attendu pour les PDF, une image PNG pour les images.",
     prix: "Prix invalide : écris-le comme 1,99 (entre 0,50 € et 200 €).",
     copies: `Adresse invalide : vérifie l'orthographe (${MAX_ORDER_COPIES} adresses maximum, séparées par une virgule).`,
     apercu: "L'envoi des exemples s'est arrêté (Resend). Les premiers sont peut-être partis : réessaie dans une minute.",

@@ -321,6 +321,61 @@ export const packs: Pack[] = [
     previews: Array.from({ length: 11 }, (_, i) => ({ src: `/img/packs/abreviations/apercu-${String(i + 1).padStart(2, "0")}.webp`, width: 720, height: 1018 })),
     status: "published",
   },
+  {
+    slug: "brulures",
+    name: "Les brûlures",
+    headline: "Les brûlures, du 1er au 3e degré 🔥",
+    promise: "Reconnaître chaque degré, savoir quoi faire et quand s'inquiéter : l'essentiel en 3 fiches claires.",
+    tagline: "Reconnaître les 3 degrés et les bons gestes.",
+    description:
+      "3 fiches sur les brûlures du 1er, 2e et 3e degré : définition, signes, évolution, premiers gestes, avis médical et prise en charge.",
+    priceCents: 199,
+    icon: "thermo",
+    tone: "pink",
+    images: {
+      card: "/img/packs/brulures/numerique-telephone.webp",
+      bio: "/img/packs/brulures/bio.webp",
+      sale: "/img/packs/brulures/eventail.webp",
+      saleSize: [1200, 1200],
+      gallery: [
+        {
+          src: "/img/packs/brulures/eventail.webp",
+          width: 1200,
+          height: 1200,
+          alt: "Les 3 fiches sur les brûlures en éventail (contenu flouté)",
+          label: "Aperçu des fiches",
+        },
+      ],
+      alt: "Les brûlures — 3 fiches : 1er, 2e et 3e degré",
+    },
+    items: [
+      { title: "Brûlure du 1er degré", icon: "thermo", description: "" },
+      { title: "Brûlure du 2e degré", icon: "drop", description: "" },
+      { title: "Brûlure du 3e degré", icon: "heart", description: "" },
+    ],
+    highlights: ["Les 3 degrés de brûlure", "Signes, gestes et prise en charge", "Pour tes stages et tes partiels"],
+    files: [
+      {
+        key: "brulures/les-brulures.pdf",
+        downloadName: "La-Petite-IDE-Les-brulures.pdf",
+        label: "Les brûlures (PDF)",
+      },
+    ],
+    imageFiles: Array.from({ length: 3 }, (_, i) => {
+      const n = String(i + 1).padStart(2, "0");
+      return { key: `brulures/images/${n}.png`, downloadName: `La-Petite-IDE-Brulures-${n}.png`, label: `Fiche ${i + 1}` };
+    }),
+    digitalImage: { src: "/img/packs/brulures/numerique-telephone.webp", width: 800, height: 800, alt: "Une fiche sur les brûlures affichée sur un téléphone" },
+    previews: Array.from({ length: 3 }, (_, i) => ({ src: `/img/packs/brulures/apercu-${String(i + 1).padStart(2, "0")}.webp`, width: 720, height: 1022 })),
+    status: "published",
+  },
+];
+
+/** Tous les fichiers privés (R2) d'un pack : PDF, images, fiches à l'unité. */
+export const packFiles = (pack: Pack): PackFile[] => [
+  ...pack.files,
+  ...(pack.imageFiles ?? []),
+  ...(pack.unit?.files ?? []),
 ];
 
 export const publishedPacks = () => packs.filter((p) => p.status === "published");
