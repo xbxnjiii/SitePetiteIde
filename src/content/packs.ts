@@ -173,7 +173,7 @@ export const packs: Pack[] = [
     tone: "pink",
     images: {
       card: "/img/packs/numerique-telephone.webp",
-      bio: "/img/packs/les-constantes-bio.webp",
+      bio: "/img/packs/constantes-fiches-bio.webp",
       sale: "/img/packs/pack-constantes-v3-detail.webp",
       saleSize: [1100, 1100],
       og: "/img/packs/pack-constantes-v2-og.jpg",
@@ -265,7 +265,7 @@ export const packs: Pack[] = [
     countWord: ["page", "pages"],
     images: {
       card: "/img/packs/abreviations/numerique-telephone.webp",
-      bio: "/img/packs/abreviations/bio.webp",
+      bio: "/img/packs/abreviations/fiches-bio.webp",
       sale: "/img/packs/abreviations/eventail.webp",
       saleSize: [1200, 1200],
       gallery: [
