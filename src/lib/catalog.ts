@@ -20,6 +20,12 @@ export interface CatalogPack {
   /** Nom court (« Les constantes »). */
   shortName: string;
   tagline: string;
+  /** Vignette en éventail (accueil), sinon le visuel du pack. */
+  thumb: CatalogImage | null;
+  category: string | null;
+  badge: string | null;
+  /** Prix d'appel : le moins cher des formats (« dès 0,99 € »). */
+  fromCents: number;
   /** Visuel du pack numérique. */
   image: CatalogImage | null;
   /** Photo des fiches papier (sinon le visuel du pack). */
@@ -59,6 +65,10 @@ export async function shopConfig(env: AppEnv): Promise<ShopConfig> {
       name: pack.name,
       shortName: pack.name,
       tagline: pack.tagline,
+      thumb: pack.images ? { src: pack.images.bio ?? pack.images.card, width: 800, height: 800 } : image,
+      category: pack.category ?? null,
+      badge: pack.badge ?? null,
+      fromCents: Math.min(pack.priceCents, pack.unit?.priceCents ?? Infinity),
       image: image ? { src: image.src, width: image.width, height: image.height } : null,
       paperImage: photo ? { src: photo.src, width: photo.width, height: photo.height } : image ? { src: image.src, width: image.width, height: image.height } : null,
       priceCents: pack.priceCents,

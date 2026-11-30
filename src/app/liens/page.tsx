@@ -9,14 +9,14 @@ import { getEnvAsync } from "@/lib/env";
 import { SITE } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = { title: "Liens", alternates: { canonical: "/liens" } };
 
 const BLOCK_VARIANT: BlockVariant = "a";
 
 // Rendu à chaque visite : les éléments s'affichent / se masquent depuis /admin (Réglages › Page de liens).
 export const dynamic = "force-dynamic";
 
-// Page d'accueil « lien en bio » (façon Beacons) : une colonne, une action par carte.
+// Page « lien en bio » (/liens, façon Beacons) : une colonne, une action par carte.
 export default async function BioPage() {
   const { bio: show, links: allLinks } = await getSettings(await getEnvAsync());
   const links = allLinks.filter((l) => l.on);

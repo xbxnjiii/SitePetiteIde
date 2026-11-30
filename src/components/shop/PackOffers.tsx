@@ -34,7 +34,7 @@ interface Props {
   revisionSpecs?: string[];
 }
 
-type Added = { line: CartLine; note?: string; added: boolean };
+export type Added = { line: CartLine; note?: string; added: boolean };
 
 export function PackOffers({ slug, config, packImage, paperPhoto, paperSpecs, revisionSpecs = [] }: Props) {
   const pack = config.catalog.find((p) => p.slug === slug)!;
@@ -222,7 +222,7 @@ function UnitChooser({ pack, initial, onAdd, onPickPack }: { pack: CatalogPack; 
 }
 
 /** Confirmation d'ajout : l'article, la livraison offerte, « Voir mon panier » et des suggestions. */
-function AddedSheet({
+export function AddedSheet({
   added,
   pack,
   config,

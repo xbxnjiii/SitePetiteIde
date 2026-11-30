@@ -103,7 +103,10 @@ export interface Pack {
   description: string;
   priceCents: number;
   compareAtPriceCents?: number;
+  /** Petite étiquette sur la carte de l'accueil (« Le + vendu », « Nouveau »…). */
   badge?: string;
+  /** Catégorie (pastilles de filtre de l'accueil), ex. « Constantes », « Soins ». */
+  category?: string;
   icon: IconName;
   tone: Tone;
   /** Visuels officiels. Sans visuel, une couverture provisoire est générée. */
@@ -159,6 +162,9 @@ export const packs: Pack[] = [
   {
     slug: "pack-des-constantes",
     name: "Les constantes",
+    // ⚠️ Catégorie et étiquette provisoires, à valider par La Petite IDE.
+    category: "Constantes",
+    badge: "Le + vendu",
     headline: "Les constantes à mémoriser en 1 clin d'œil 👁️",
     promise: "7 fiches mémo ultra-visuelles + 1 fiche bonus, pour réviser l'essentiel sans rien de superflu.",
     tagline: "Des supports adaptés pour réviser les paramètres vitaux.",
@@ -254,6 +260,8 @@ export const packs: Pack[] = [
   {
     slug: "abreviations-medicales",
     name: "Les abréviations médicales",
+    category: "Vocabulaire",
+    badge: "Nouveau",
     headline: "Toutes les abréviations médicales, enfin claires 🩺",
     promise: "Plus de 400 abréviations classées par spécialité, pour lire les transmissions et les dossiers sans bloquer.",
     tagline: "Plus de 400 abréviations classées par spécialité.",
@@ -324,6 +332,8 @@ export const packs: Pack[] = [
   {
     slug: "brulures",
     name: "Les brûlures",
+    category: "Soins",
+    badge: "Nouveau",
     headline: "Les brûlures, du 1er au 3e degré 🔥",
     promise: "Reconnaître chaque degré, savoir quoi faire et quand s'inquiéter : l'essentiel en 3 fiches claires.",
     tagline: "Reconnaître les 3 degrés et les bons gestes.",
