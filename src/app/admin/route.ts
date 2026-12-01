@@ -32,6 +32,7 @@ import { cancelEmails, listEmails } from "./emails";
 import { PREVIEW_COUNT, sendAllPreviews } from "./preview-emails";
 import { QUIZ_PERIODS, type QuizPeriod, type QuizStatsView, buildQuizStats } from "./quizstats";
 import { listQuizEvents } from "@/lib/quiz-stats";
+import { type SearchTerm, topSearches } from "@/lib/search-stats";
 import { type AdminEmail } from "./emails";
 import { type EmailsView, ORDER_TABS, type OrderTab, type SiteInfo, TABS, type Tab, type Tools, adminPage } from "./view";
 
@@ -113,6 +114,15 @@ export async function GET(request: Request) {
     }
   }
 
+  // Accueil : ce que cherchent les visiteurs (recherche « Trouve ta fiche »).
+  let searches: SearchTerm[] | null = null;
+  if (tab === "accueil") {
+    searches = await topSearches(env, 30, settings.resetAt).catch((err) => {
+      console.error("admin: recherches", err instanceof Error ? err.message : err);
+      return null;
+    });
+  }
+
   // Quiz : événements anonymes (hors période « Repartir de zéro »).
   let quiz: QuizStatsView | undefined;
   if (tab === "quiz") {
@@ -150,6 +160,7 @@ export async function GET(request: Request) {
       counts,
       orders: list,
       dashboard: loadError ? null : buildDashboard(orders),
+      searches,
       scheduled,
       notice: noticeFor(ok, url.searchParams.get("n")),
       error: loadError ?? (error ? errorMessage(error) : null),

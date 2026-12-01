@@ -1759,3 +1759,120 @@ img.bio__avatar { width: 128px; height: 128px; }
   .home-paper__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .home-paper__img { width: 100%; height: 100%; min-height: 380px; max-height: 480px; }
 }
+
+/* ===== Accueil v2 : fond, accroche, recherche, couleurs ================= */
+/* Fond : halos de couleur et trame de points, qui s'estompent vers le bas */
+.home { position: relative; isolation: isolate; overflow-x: clip; }
+.home::before, .home::after { content: ""; position: absolute; inset: 0 0 auto; height: 1500px; z-index: -1; pointer-events: none; }
+.home::before {
+  background:
+    radial-gradient(520px 380px at 6% 0%, rgb(234 167 193 / 48%), transparent 70%),
+    radial-gradient(640px 460px at 100% 10%, rgb(78 122 199 / 30%), transparent 70%),
+    radial-gradient(560px 420px at 25% 50%, rgb(197 216 244 / 60%), transparent 70%),
+    radial-gradient(460px 380px at 95% 78%, rgb(234 167 193 / 32%), transparent 70%);
+}
+.home::after {
+  background-image: radial-gradient(rgb(45 58 90 / 10%) 1.2px, transparent 1.4px);
+  background-size: 20px 20px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+}
+
+/* Accroche : carte « verre dépoli », mascotte derrière le contenu */
+.home-hero__card {
+  position: relative; display: block; padding: 22px 20px 20px; overflow: hidden;
+  background: rgb(255 255 255 / 62%); border: 1px solid rgb(255 255 255 / 85%);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgb(78 122 199 / 16%);
+}
+.home-hero__text { position: relative; z-index: 1; padding-bottom: 0; }
+.home-hero__hl { background: linear-gradient(90deg, var(--c-primary) 0%, #c9668f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-hero__mascot {
+  position: absolute; z-index: 0; right: -8px; bottom: -104px; width: 132px; height: auto; margin: 0;
+  filter: drop-shadow(0 10px 24px rgb(45 58 90 / 18%)); pointer-events: none;
+}
+.home-hero__facts { flex-direction: column; gap: 4px; max-width: 58%; min-height: 128px; justify-content: flex-end; padding: 0; }
+.home-hero__ctas .btn { position: relative; z-index: 1; }
+@media (min-width: 900px) {
+  .home-hero__card { padding: 48px 56px; min-height: 440px; }
+  .home-hero__text { max-width: 620px; }
+  .home-hero__mascot { right: 56px; bottom: -150px; width: 300px; }
+  .home-hero__facts { flex-direction: row; max-width: none; min-height: 0; gap: 4px 20px; }
+}
+
+/* Recherche « Trouve ta fiche » */
+.hsearch { position: relative; z-index: 3; display: grid; gap: 8px; }
+.hsearch__field {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: var(--r-pill);
+  background: #fff; border: 1.5px solid var(--c-primary-light); box-shadow: 0 8px 24px rgb(78 122 199 / 14%);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.hsearch__field:focus-within { border-color: var(--c-primary); box-shadow: 0 0 0 4px var(--c-primary-50), 0 8px 24px rgb(78 122 199 / 14%); }
+.hsearch__field svg { width: 20px; height: 20px; flex: none; color: var(--c-primary); }
+.hsearch__field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 1rem; color: var(--c-ink); }
+.hsearch__field input::-webkit-search-cancel-button { cursor: pointer; }
+.hsearch__examples { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--c-ink-soft); }
+.hsearch__examples button {
+  min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px dashed var(--c-primary-light);
+  background: rgb(255 255 255 / 70%); color: var(--c-primary-dark); font: inherit; font-weight: 600; cursor: pointer;
+}
+.hsearch__examples button:hover { background: #fff; border-style: solid; }
+.hsearch__list {
+  position: absolute; top: 58px; left: 0; right: 0; display: grid; gap: 2px; padding: 6px; border-radius: 20px;
+  background: #fff; border: 1px solid var(--c-line); box-shadow: 0 18px 48px rgb(45 58 90 / 18%); animation: fade-in 0.15s;
+}
+.hsearch__item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; color: var(--c-ink); text-decoration: none; }
+.hsearch__item:hover, .hsearch__item:focus-visible { background: var(--c-primary-50); }
+.hsearch__item > svg { width: 16px; height: 16px; color: var(--c-ink-soft); }
+.hsearch__icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
+.hsearch__icon svg { width: 18px; height: 18px; }
+.hsearch__icon--pack { background: var(--c-primary-50); color: var(--c-primary); }
+.hsearch__icon--fiche { background: var(--c-accent-50); color: #a64d74; }
+.hsearch__icon--quiz { background: #fff1dc; color: #9a5a00; }
+.hsearch__text { display: grid; min-width: 0; line-height: 1.3; }
+.hsearch__text strong { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hsearch__text span { font-size: 0.76rem; color: var(--c-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hsearch__none { margin: 0; padding: 12px; font-size: 0.86rem; color: var(--c-ink-soft); }
+
+/* Cartes des packs : une couleur par pack */
+.pcard--blue .pcard__media { background: linear-gradient(160deg, #dfe9fb 0%, #eef3fb 100%); }
+.pcard--sky .pcard__media { background: linear-gradient(160deg, #dcf0f7 0%, #eef8fb 100%); }
+.pcard--pink .pcard__media { background: linear-gradient(160deg, #fbe1ec 0%, #fcf0f5 100%); }
+.pcard--pink .pcard__price { color: #a64d74; }
+.pcard--blue .pcard__price, .pcard--sky .pcard__price { color: var(--c-primary-dark); }
+.pcard--pink .pcard__add { background: linear-gradient(135deg, #e07aa5, #c9668f); box-shadow: 0 6px 16px rgb(201 102 143 / 32%); }
+.pcard--pink .pcard__add--in, .pcard__add--in { background: #2f8f6b; box-shadow: none; }
+.pcard { box-shadow: 0 6px 20px rgb(45 58 90 / 6%); }
+
+/* Bloc quiz : dégradé vif, bulles et modes */
+.home-quiz {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff; padding: 22px 20px;
+  background: linear-gradient(135deg, #3a63ab 0%, #6a5acd 52%, #e0457b 100%);
+  box-shadow: 0 20px 50px rgb(106 90 205 / 28%);
+}
+.home-quiz__body { position: relative; z-index: 1; display: grid; gap: 10px; }
+.home-quiz__kicker { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd166; }
+.home-quiz h2 { color: #fff; }
+.home-quiz__modes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.home-quiz__modes li {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 16%); border: 1px solid rgb(255 255 255 / 25%); font-size: 0.8rem; font-weight: 600;
+}
+.home-quiz__modes .qart { width: 18px; height: 18px; }
+.home-quiz__themes { margin: 0; font-size: 0.8rem; color: rgb(255 255 255 / 82%); }
+.home-quiz__btn { justify-self: start; background: #fff; color: #3a2f8f; box-shadow: 0 8px 20px rgb(0 0 0 / 18%); }
+.home-quiz__btn:hover { background: #ffd166; color: #2d3a5a; }
+.home-quiz__btn svg { width: 18px; height: 18px; }
+.home-quiz__mascot { position: relative; z-index: 1; filter: drop-shadow(0 10px 18px rgb(0 0 0 / 25%)); }
+.home-quiz__bubble {
+  position: absolute; z-index: 0; display: grid; place-items: center; border-radius: 50%;
+  font-family: var(--font-title); font-weight: 900; color: rgb(255 255 255 / 85%);
+  background: rgb(255 255 255 / 12%); border: 1px solid rgb(255 255 255 / 20%);
+  animation: quiz-float 6s ease-in-out infinite;
+}
+.home-quiz__bubble--a { width: 74px; height: 74px; right: 26%; top: -18px; font-size: 2.2rem; }
+.home-quiz__bubble--b { width: 44px; height: 44px; right: 6%; bottom: 12px; font-size: 1.3rem; animation-delay: -2s; }
+.home-quiz__bubble--c { width: 34px; height: 34px; left: 52%; bottom: -8px; font-size: 1rem; color: #ffd166; animation-delay: -4s; }
+@keyframes quiz-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .home-quiz__bubble { animation: none; } }
+.home-trust { background: rgb(255 255 255 / 75%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }

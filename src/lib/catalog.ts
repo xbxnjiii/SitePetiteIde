@@ -24,6 +24,8 @@ export interface CatalogPack {
   thumb: CatalogImage | null;
   category: string | null;
   badge: string | null;
+  /** Couleur du pack (bleu, ciel, rose). */
+  tone: "blue" | "sky" | "pink";
   /** Prix d'appel : le moins cher des formats (« dès 0,99 € »). */
   fromCents: number;
   /** Visuel du pack numérique. */
@@ -68,6 +70,7 @@ export async function shopConfig(env: AppEnv): Promise<ShopConfig> {
       thumb: pack.images ? { src: pack.images.bio ?? pack.images.card, width: 800, height: 800 } : image,
       category: pack.category ?? null,
       badge: pack.badge ?? null,
+      tone: pack.tone,
       fromCents: Math.min(pack.priceCents, pack.unit?.priceCents ?? Infinity),
       image: image ? { src: image.src, width: image.width, height: image.height } : null,
       paperImage: photo ? { src: photo.src, width: photo.width, height: photo.height } : image ? { src: image.src, width: image.width, height: image.height } : null,

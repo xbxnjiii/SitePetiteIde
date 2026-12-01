@@ -5,6 +5,7 @@ import { QUIZ_PERIODS, type QuizStatsView } from "./quizstats";
 import { type AdminOrder, statusOf } from "./data";
 import type { AdminEmail } from "./emails";
 import type { BioLink } from "@/lib/settings";
+import type { SearchTerm } from "@/lib/search-stats";
 import { FORMAT_LABEL, isPhysical } from "@/content/packs";
 
 // Rendu HTML de la page /admin (pas de React : une page légère, rendue côté serveur).
@@ -118,6 +119,8 @@ export interface PageData {
   counts: Record<OrderTab, number>;
   orders: AdminOrder[];
   dashboard: Dashboard | null;
+  /** Recherches de l'accueil sur 30 jours (null : illisibles). */
+  searches?: SearchTerm[] | null;
   /** Emails programmés (null si inconnu). */
   scheduled: number | null;
   emails?: EmailsView;
@@ -400,9 +403,34 @@ function dashboardSection(d: PageData): string {
     </section>
   </div>
 
+  ${searchesCard(d.searches)}
+
   <section class="card">
     <header class="card__head"><h2>Dernières commandes</h2><a href="/admin?vue=ventes" class="link">Tout voir →</a></header>
     ${recent}
+  </section>`;
+}
+
+/** Ce que cherchent les visiteurs sur l'accueil ; sans résultat = idée de prochain pack. */
+function searchesCard(list: SearchTerm[] | null | undefined): string {
+  if (list === undefined) return "";
+  const missing = (list ?? []).filter((s) => s.missing).slice(0, 8);
+  const found = (list ?? []).filter((s) => !s.missing).slice(0, 8);
+  const rows = (items: SearchTerm[]) =>
+    items.length
+      ? `<ul class="facts">${items.map((s) => `<li><span>${esc(s.query)}</span><strong>${s.count}</strong></li>`).join("")}</ul>`
+      : `<p class="muted">Rien pour le moment.</p>`;
+  return `<section class="card">
+    <header class="card__head"><h2>🔎 Ce que cherchent les visiteurs</h2><span class="muted">30 jours</span></header>
+    ${
+      list === null
+        ? `<p class="muted">Les recherches n'ont pas pu être lues.</p>`
+        : `<div class="cols">
+      <div><h3 class="h3">💡 Sans résultat : idées de packs</h3>${rows(missing)}</div>
+      <div><h3 class="h3">Trouvées sur le site</h3>${rows(found)}</div>
+    </div>`
+    }
+    <p class="hint">Recherche « Trouve ta fiche » de l'accueil. Anonyme : seul le texte cherché est gardé.</p>
   </section>`;
 }
 
@@ -1198,6 +1226,7 @@ const CSS = `
   .row { display:flex; flex-wrap:wrap; gap:8px; }
   .row form { margin:0; }
   .row__grow { flex:1 1 200px; min-width:0; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface); }
+  .h3 { margin:0 0 8px; font-size:.9rem; }
   .stack { display:grid; gap:12px; }
   .stack label { display:grid; gap:6px; font-weight:600; font-size:.9rem; }
   .stack label .muted { font-weight:400; }

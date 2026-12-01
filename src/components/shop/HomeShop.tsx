@@ -9,6 +9,9 @@ import type { ShopConfig } from "@/lib/catalog";
 import { type Added, AddedSheet } from "./PackOffers";
 import { addToCart, useCart } from "./cart-store";
 
+/** Nombre de packs à partir duquel les pastilles de catégories s'affichent. */
+const SHOW_FILTERS_FROM = 6;
+
 /** Grille des packs de l'accueil : filtre par catégorie et ajout rapide du pack numérique au panier. */
 export function HomeShop({ config }: { config: ShopConfig }) {
   const { catalog } = config;
@@ -22,7 +25,8 @@ export function HomeShop({ config }: { config: ShopConfig }) {
     <section id="packs" className="home-packs" aria-labelledby="packs-title">
       <div className="home-packs__head">
         <h2 id="packs-title">Nos packs</h2>
-        {categories.length > 1 ? (
+        {/* Filtres par catégorie : seulement quand il y a assez de packs pour en avoir besoin. */}
+        {categories.length > 1 && catalog.length >= SHOW_FILTERS_FROM ? (
           <div className="chips" role="group" aria-label="Catégories">
             <button type="button" className={category === null ? "chip chip--on" : "chip"} aria-pressed={category === null} onClick={() => setCategory(null)}>
               Tout
@@ -41,7 +45,7 @@ export function HomeShop({ config }: { config: ShopConfig }) {
           const inCart = lines.some((l) => l.pack === p.slug);
           const physical = [p.print, p.revision].some((f) => f && !f.soldOut);
           return (
-            <li key={p.slug} className="pcard">
+            <li key={p.slug} className={`pcard pcard--${p.tone}`}>
               <Link href={`/${p.slug}`} className="pcard__link">
                 <span className="pcard__media">
                   {p.thumb ? (
