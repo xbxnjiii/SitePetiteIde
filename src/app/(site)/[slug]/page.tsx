@@ -150,6 +150,7 @@ export default async function PackPage({ params }: { params: Params }) {
             packImage={pack.digitalImage ?? (pack.images ? { src: pack.images.card, width: 800, height: 800, alt: pack.images.alt } : null)}
             paperPhoto={paperPhotos[0] ?? null}
             paperSpecs={pack.print?.specs ?? []}
+            paperExtra={pack.print?.extra}
             revisionSpecs={pack.revision?.specs ?? []}
           />
 

@@ -87,6 +87,8 @@ export interface PrintEdition {
   label?: string;
   /** Explication courte (section « Et en papier ? » de la page de vente). */
   blurb?: string;
+  /** Contenu en plus du numérique, affiché sur la carte du format (ex. fiches exclusives au papier). */
+  extra?: string;
   /** `true` : les photos papier viennent après le visuel de présentation dans le carrousel. */
   photosAfterCover?: boolean;
 }
@@ -221,6 +223,10 @@ export const packs: Pack[] = [
       // Prix unique, livraison offerte (voir src/content/shipping.ts).
       priceCents: 799,
       specs: ["Format de poche", "Plastifiées", "Carton épais"],
+      // Fiches en plus du numérique (pas encore dans le PDF).
+      extra: "+ 4 fiches : PAM, taille, poids et IMC",
+      blurb:
+        "Les fiches en petit format, plastifiées et réunies sur un anneau, avec 4 fiches en plus pour conclure les constantes : la pression artérielle moyenne (PAM), la taille, le poids et l'IMC. À glisser dans ta blouse pour les avoir sous la main en stage.",
       // Vraies photos des fiches papier (carrousel de la page de vente, quand la version papier est en vente).
       photos: [
          { src: "/img/packs/papier-poche.webp", width: 1200, height: 1200, alt: "Les fiches papier sur leur anneau, dans la poche d'une tenue d'infirmière" },

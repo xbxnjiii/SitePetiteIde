@@ -30,13 +30,15 @@ interface Props {
   /** Photo et caractéristiques des fiches de poche. */
   paperPhoto: Photo | null;
   paperSpecs: string[];
+  /** Contenu en plus du numérique (ex. « + 4 fiches : … »). */
+  paperExtra?: string;
   /** Caractéristiques des fiches de révision. */
   revisionSpecs?: string[];
 }
 
 export type Added = { line: CartLine; note?: string; added: boolean };
 
-export function PackOffers({ slug, config, packImage, paperPhoto, paperSpecs, revisionSpecs = [] }: Props) {
+export function PackOffers({ slug, config, packImage, paperPhoto, paperSpecs, paperExtra, revisionSpecs = [] }: Props) {
   const pack = config.catalog.find((p) => p.slug === slug)!;
   const { print, unit, revision, bundle } = pack;
   const paperOn = Boolean(print && !print.soldOut);
@@ -66,7 +68,7 @@ export function PackOffers({ slug, config, packImage, paperPhoto, paperSpecs, re
       format: "papier",
       icon: "note",
       kicker: print.label,
-      points: [paperSpecs.join(" · ")],
+      points: [paperSpecs.join(" · "), ...(paperExtra ? [paperExtra] : [])],
       priceCents: print.priceCents,
       note: "+ Livraison",
       image: paperPhoto,
